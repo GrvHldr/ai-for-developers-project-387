@@ -1,8 +1,8 @@
 # Календарь звонков
 
 
-[![hexlet-check](https://github.com/GrvHldr/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/GrvHldr/ai-for-developers-project-386/actions)
-[![check](https://github.com/GrvHldr/ai-for-developers-project-386/actions/workflows/check.yml/badge.svg)](https://github.com/GrvHldr/ai-for-developers-project-386/actions/workflows/check.yml)
+[![hexlet-check](https://github.com/GrvHldr/ai-for-developers-project-387/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/GrvHldr/ai-for-developers-project-387/actions)
+[![check](https://github.com/GrvHldr/ai-for-developers-project-387/actions/workflows/check.yml/badge.svg)](https://github.com/GrvHldr/ai-for-developers-project-387/actions/workflows/check.yml)
 
 Разработайте совместно с ИИ сервис для бронирования календаря
 
@@ -69,8 +69,8 @@
 Требования: [Go](https://go.dev/) 1.26+, [Node.js](https://nodejs.org/) 26+ (версии зафиксированы в `mise.toml`), [make](https://www.gnu.org/software/make/).
 
 ```bash
-git clone https://github.com/GrvHldr/ai-for-developers-project-386.git
-cd ai-for-developers-project-386
+git clone https://github.com/GrvHldr/ai-for-developers-project-387.git
+cd ai-for-developers-project-387
 make install
 ```
 

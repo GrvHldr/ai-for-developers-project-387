@@ -16,8 +16,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/config"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/httpapi/gen"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/config"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/httpapi/gen"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 

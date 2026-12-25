@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/web"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/web"
 )
 
 // writeSite creates a fake built frontend in a temp directory.

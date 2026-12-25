@@ -7,8 +7,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/httpapi/gen"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/store"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/httpapi/gen"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/store"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 

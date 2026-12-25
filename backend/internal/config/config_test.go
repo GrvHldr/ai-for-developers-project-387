@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/config"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/config"
 )
 
 func clearEnv(t *testing.T) {

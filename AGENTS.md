@@ -108,7 +108,7 @@ Implementation Commit references the ticket it is closing, for example feat: boo
 ### Issue tracker
 
 Issues for this repo are tracked in GitHub Issues
-(`GrvHldr/ai-for-developers-project-386`) via the `gh` CLI. See
+(`GrvHldr/ai-for-developers-project-387`) via the `gh` CLI. See
 `docs/agents/issue-tracker.md`.
 
 ### Triage labels

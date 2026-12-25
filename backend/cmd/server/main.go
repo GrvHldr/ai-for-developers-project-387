@@ -14,11 +14,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/config"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/httpapi"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/httpapi/gen"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/store"
-	"github.com/GrvHldr/ai-for-developers-project-386/backend/internal/web"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/config"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/httpapi"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/httpapi/gen"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/store"
+	"github.com/GrvHldr/ai-for-developers-project-387/backend/internal/web"
 )
 
 func main() {
