@@ -116,10 +116,10 @@ docker run --rm -p 8080:8080 -e OWNER_NAME=Ада -e OWNER_WORK_START=10:00 -e O
 
 Приложение развёрнуто на Railway:
 
-- Публичный URL: https://app-production-83354166.up.railway.app
-- Проект: `ai-for-developers-project-386`, сервис `app`
-- Автодеплой: подключён GitHub-репозиторий `GrvHldr/ai-for-developers-project-386`, ветка `main`
-- Проверка живости: https://app-production-83354166.up.railway.app/api/healthz → `{"status":"ok"}`
+- Публичный URL: https://app-production-9b46ba30.up.railway.app
+- Проект: `ai-for-developers-project-387`, сервис `app`
+- Автодеплой: подключён GitHub-репозиторий `GrvHldr/ai-for-developers-project-387`, ветка `main`
+- Проверка живости: https://app-production-9b46ba30.up.railway.app/api/healthz → `{"status":"ok"}`
 
 Переменные `OWNER_NAME`, `OWNER_WORK_START`, `OWNER_WORK_END` не переопределены — используются значения по умолчанию. Данные хранятся в оперативной памяти и сбрасываются при каждом перезапуске сервиса.
 
