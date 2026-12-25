@@ -136,9 +136,11 @@ MCP-сервер Railway подключается через локальный 
    ```json
    {
      "mcp": {
-       "railway": {
-         "type": "local",
-         "command": ["railway", "mcp", "local"]
+       "servers": {
+         "railway": {
+           "type": "local",
+           "command": ["railway", "mcp", "local"]
+         }
        }
      }
    }
