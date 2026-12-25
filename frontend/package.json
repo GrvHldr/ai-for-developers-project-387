@@ -46,7 +46,7 @@
     "jsdom": "^31.3.0",
     "knip": "^6.56.2",
     "oxlint": "^1.97.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   }
