@@ -167,13 +167,31 @@ PR или в комментарии к строке ревью.
 Как это работает:
 
 - агент читает `AGENTS.md` и обсуждение; для PR переключается на его ветку (`gh pr checkout`)
-- правит код, коммитит (Conventional Commits), пушит и открывает PR через `AGENT_GITHUB_TOKEN`; отвечает одним комментарием на языке запроса
+- правит код, коммитит (Conventional Commits), пушит и открывает PR через `AGENT_GITHUB_TOKEN`; чтение issue, комментарии и новые issue идут через `GITHUB_TOKEN`; новые issue начинаются с маркера `<!-- opencode-agent -->` и не запускают `opencode-triage`; отвечает одним комментарием на языке запроса
 - запуск только для OWNER/MEMBER/COLLABORATOR; MCP-серверы отключены, запрещены webfetch/websearch и правки `.github/` и конфигов opencode; скиллы из `~/.agents/skills` — только чтение
 - запросы внутри одного issue/PR выполняются по очереди (concurrency), лимит job — 15 минут
 
 Нужны секреты `OPENCODE_API_KEY` (провайдер opencode) и `AGENT_GITHUB_TOKEN`
 (fine-grained PAT только на этот репозиторий: contents/issues/pull-requests write)
 и branch protection на `main`.
+
+### Предварительный разбор новых issue (`opencode-triage`)
+
+Workflow `.github/workflows/opencode-triage.yml` запускается на `issues.opened`
+и разбирает только issue от `OWNER`, `MEMBER` или `COLLABORATOR`. Issue, созданные
+через `GITHUB_TOKEN`, событий не порождают и workflow не запускают; issue с
+маркером `<!-- opencode-agent -->` также пропускаются.
+
+Как это работает:
+
+- агент читает `AGENTS.md`, `GLOSSARY.md`, `docs/agents/triage-labels.md` и issue с комментариями, проверяет, что уже реализовано в приложении, и не меняет код
+- публикует один комментарий на языке issue с дисклеймером AI и маркером `<!-- opencode-triage -->`: рекомендует категорию (`bug`/`enhancement`) и состояние из `docs/agents/triage-labels.md` с обоснованием, перечисляет открытые вопросы и связанные issue
+- добавляет категорию, если её ещё нет, и `needs-triage`, если нет ни одной state-метки; `ready-for-agent`, `ready-for-human`, `wontfix` автоматически не ставит
+- при повторном запуске не дублирует комментарий: если маркер уже есть, шаг агента пропускается
+- запускается с запретами `edit`, `webfetch`, `websearch`, `question` и с отключёнными MCP-серверами, лимит job — 10 минут
+
+Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
+`contents: read`, `issues: write`.
 
 ### Прочие команды:
 
