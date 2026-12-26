@@ -64,6 +64,17 @@ function summaryRows(): HTMLElement[] {
   return within(summaryTable()).getAllByRole("row").slice(1);
 }
 
+function expectSummaryRows(expected: string[][]): void {
+  const rows = summaryRows();
+  expect(rows).toHaveLength(expected.length);
+  rows.forEach((row, index) => {
+    const cells = within(row)
+      .getAllByRole("cell")
+      .map((cell) => cell.textContent);
+    expect(cells).toEqual(expected[index]);
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   listAppointmentsMock.mockReset();
@@ -259,23 +270,12 @@ describe("Upcoming appointments page (/appointments)", () => {
     renderAppAt("/appointments");
 
     await screen.findByRole("columnheader", { name: "День" });
-    const rows = summaryRows();
-    expect(rows).toHaveLength(4);
-
-    const expected = [
-      { day: "вт, 22 дек.", count: "1", duration: "0 ч 30 мин" },
-      { day: "ср, 23 дек.", count: "2", duration: "1 ч 05 мин" },
-      { day: "чт, 24 дек.", count: "2", duration: "1 ч 00 мин" },
-      { day: "пт, 25 дек.", count: "2", duration: "25 ч 00 мин" },
-    ];
-    rows.forEach((row, index) => {
-      const cells = within(row).getAllByRole("cell");
-      expect(cells.map((cell) => cell.textContent)).toEqual([
-        expected[index].day,
-        expected[index].count,
-        expected[index].duration,
-      ]);
-    });
+    expectSummaryRows([
+      ["вт, 22 дек.", "1", "0 ч 30 мин"],
+      ["ср, 23 дек.", "2", "1 ч 05 мин"],
+      ["чт, 24 дек.", "2", "1 ч 00 мин"],
+      ["пт, 25 дек.", "2", "25 ч 00 мин"],
+    ]);
   });
 
   it("shows a loading skeleton while appointments are loading", () => {
@@ -389,13 +389,7 @@ describe("Upcoming appointments page (/appointments)", () => {
     renderAppAt("/appointments");
 
     await screen.findByRole("columnheader", { name: "День" });
-    const rows = summaryRows();
-    expect(rows).toHaveLength(1);
-    expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "вт, 22 дек.",
-      "1",
-      "1 ч 00 мин",
-    ]);
+    expectSummaryRows([["вт, 22 дек.", "1", "1 ч 00 мин"]]);
   });
 
   it("hides the summary while appointments are loading", () => {
@@ -447,24 +441,14 @@ describe("Upcoming appointments page (/appointments)", () => {
 
     renderAppAt("/appointments");
     await screen.findByRole("columnheader", { name: "День" });
-    expect(within(summaryRows()[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "вт, 22 дек.",
-      "1",
-      "0 ч 30 мин",
-    ]);
+    expectSummaryRows([["вт, 22 дек.", "1", "0 ч 30 мин"]]);
 
     act(() => {
       window.dispatchEvent(new Event("focus"));
     });
 
     await waitFor(() => {
-      const rows = summaryRows();
-      expect(rows).toHaveLength(1);
-      expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-        "ср, 23 дек.",
-        "2",
-        "1 ч 05 мин",
-      ]);
+      expectSummaryRows([["ср, 23 дек.", "2", "1 ч 05 мин"]]);
     });
     expect(listAppointmentsMock).toHaveBeenCalledTimes(2);
   });
@@ -486,24 +470,14 @@ describe("Upcoming appointments page (/appointments)", () => {
 
     renderAppAt("/appointments");
     await screen.findByRole("columnheader", { name: "День" });
-    expect(within(summaryRows()[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "вт, 22 дек.",
-      "1",
-      "0 ч 30 мин",
-    ]);
+    expectSummaryRows([["вт, 22 дек.", "1", "0 ч 30 мин"]]);
 
     act(() => {
       vi.advanceTimersByTime(30_000);
     });
 
     await waitFor(() => {
-      const rows = summaryRows();
-      expect(rows).toHaveLength(1);
-      expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-        "чт, 24 дек.",
-        "1",
-        "2 ч 00 мин",
-      ]);
+      expectSummaryRows([["чт, 24 дек.", "1", "2 ч 00 мин"]]);
     });
     expect(listAppointmentsMock).toHaveBeenCalledTimes(2);
   });
@@ -523,13 +497,7 @@ describe("Upcoming appointments page (/appointments)", () => {
     await waitFor(() => expect(listAppointmentsMock).toHaveBeenCalledTimes(2));
     expect(screen.getByText("Иван Петров")).toBeInTheDocument();
     expect(screen.getByText("Предстоящих встреч:")).toHaveTextContent("Предстоящих встреч: 1");
-    const rows = summaryRows();
-    expect(rows).toHaveLength(1);
-    expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "вт, 22 дек.",
-      "1",
-      "0 ч 30 мин",
-    ]);
+    expectSummaryRows([["вт, 22 дек.", "1", "0 ч 30 мин"]]);
     expect(screen.queryByText("Не удалось загрузить встречи")).not.toBeInTheDocument();
   });
 
@@ -548,13 +516,7 @@ describe("Upcoming appointments page (/appointments)", () => {
 
     await waitFor(() => expect(listAppointmentsMock).toHaveBeenCalledTimes(2));
     expect(screen.getByText("Иван Петров")).toBeInTheDocument();
-    const rows = summaryRows();
-    expect(rows).toHaveLength(1);
-    expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "вт, 22 дек.",
-      "1",
-      "0 ч 30 мин",
-    ]);
+    expectSummaryRows([["вт, 22 дек.", "1", "0 ч 30 мин"]]);
   });
 });
 
