@@ -9,6 +9,8 @@ matchesAny(attributes["path"], [
   `(?:^|/)\.git(?:/|$)`,
   `(?:^|/)backend/bin(?:/|$)`,
   `(?:^|/)frontend/dist(?:/|$)`,
+  `(?:^|/)frontend/playwright-report(?:/|$)`,
+  `(?:^|/)frontend/test-results(?:/|$)`,
   `(?:^|/)api/tsp-output(?:/|$)`,  `(?:^|/)node_modules(?:/|$)`,
 ])
 '''
