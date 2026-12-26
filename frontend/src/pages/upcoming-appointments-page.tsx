@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 
 import { listAppointments } from "@/api/gen";
 import type { Appointment } from "@/api/gen";
-import { formatShortDay, formatSlotInterval, timezoneLabel } from "@/lib/booking-dates";
+import {
+  formatShortDay,
+  formatSlotInterval,
+  timezoneLabel,
+  toUrlDate,
+} from "@/lib/booking-dates";
 
 const REFETCH_INTERVAL_MS = 30_000;
 
@@ -10,6 +15,37 @@ function sortByStart(appointments: Appointment[]): Appointment[] {
   return [...appointments].sort(
     (left, right) => new Date(left.startsAt).getTime() - new Date(right.startsAt).getTime(),
   );
+}
+
+interface DailySummary {
+  day: Date;
+  count: number;
+  totalMinutes: number;
+}
+
+function summarizeByDay(appointments: Appointment[]): DailySummary[] {
+  const byDay = new Map<string, DailySummary>();
+  for (const appointment of appointments) {
+    const startsAt = new Date(appointment.startsAt);
+    const day = new Date(startsAt.getFullYear(), startsAt.getMonth(), startsAt.getDate());
+    const key = toUrlDate(day);
+    const existing = byDay.get(key);
+    if (existing) {
+      existing.count += 1;
+      existing.totalMinutes += appointment.durationMinutes;
+    } else {
+      byDay.set(key, { day, count: 1, totalMinutes: appointment.durationMinutes });
+    }
+  }
+  return [...byDay.entries()]
+    .sort(([leftKey], [rightKey]) => leftKey.localeCompare(rightKey))
+    .map(([, summary]) => summary);
+}
+
+function formatTotalDuration(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours} ч ${String(minutes).padStart(2, "0")} мин`;
 }
 
 function SkeletonBar({ className }: { className: string }) {
@@ -120,6 +156,30 @@ export function UpcomingAppointmentsPage() {
             Предстоящих встреч:{" "}
             <span className="font-medium tabular-nums text-foreground">{appointments.length}</span>
           </p>
+          <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">День</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Встреч</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Общая продолжительность</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {summarizeByDay(appointments).map((summary) => (
+                  <tr key={summary.day.getTime()} className="hover:bg-muted/40">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium tabular-nums">
+                      {formatShortDay(summary.day)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">{summary.count}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {formatTotalDuration(summary.totalMinutes)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
