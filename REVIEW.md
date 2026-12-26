@@ -66,14 +66,14 @@ is confirmed, the review says so explicitly; no invented findings.
 
 On new pushes the reviewer checks the new changes and the behavior they
 can affect, and does not repeat resolved findings unless new evidence
-reopens them. Earlier reviews are the PR comments that start with the
-heading below.
+reopens them. Earlier reviews are the PR comments that carry the marker
+`<!-- opencode-review -->`.
 
 ## Output
 
-One comment per run. The workflow prepends the heading
-`## Ревью PR (opencode)`; later runs recognize their predecessors by
-it, and the body must not repeat the heading. In Russian, Markdown:
+One comment per run. The workflow prepends an AI disclaimer, the marker
+`<!-- opencode-review -->` and the heading `## Ревью PR (opencode)`;
+the body must not repeat them. In Russian, Markdown:
 
 - Вердикт: нет подтверждённых дефектов | дефектов: N, вопросов: M
 - Соответствие спеке: … (по «Критериям приёмки» тикета #N)
