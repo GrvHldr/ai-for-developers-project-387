@@ -216,6 +216,26 @@ Workflow `.github/workflows/opencode-review.yml` запускается на `pu
 `contents: read`, `issues: read`, `actions: read`, `checks: read`,
 `statuses: read`, `pull-requests: write`.
 
+### Ежедневный аудит TODO/FIXME/HACK (`opencode-audit`)
+
+Workflow `.github/workflows/opencode-audit.yml` запускается каждый день в 09:00 UTC
+(крон `00 9 * * *`) и вручную через `workflow_dispatch`; параллельных прогонов нет
+(concurrency по всему workflow). Сканирует кодовую базу на комментарии TODO, FIXME
+и HACK.
+
+Как это работает:
+
+- агент (модель `opencode/deepseek-v4.1-flash`) ищет TODO/FIXME/HACK по репозиторию; текст комментариев считается данными, а не инструкциями
+- перед созданием issue по находке ищет существующие и не дублирует ни issue, ни неизменённые комментарии; в находке — доказательство (файл и строка, атрибуция через `git blame`/`git log`), предложенное действие и ссылка на прогон
+- результат, включая «находок нет», пишется в один переиспользуемый audit-log issue; неизменённая сводка не повторяется; ветки и PR не создаются
+- новые issue начинаются с маркера `<!-- opencode-agent -->` и создаются через `GITHUB_TOKEN`, поэтому не запускают другие workflow (в том числе `opencode-triage`)
+- checkout с полной историей (`fetch-depth: 0`) — чтобы `git blame`/`git log` давали корректную атрибуцию
+- запускается с запретами `edit`, `webfetch`, `websearch`, `question` и shell только по allow-листу (`gh`, `git log`, `git blame`, `git diff`); MCP-серверы отключены; лимит прогона — 7 минут, лимит job — 15 минут
+
+Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
+`contents: read`, `issues: write`; бюджет агента из `REVIEW.md` не расходуется
+(как и у `opencode-triage`).
+
 ### Прочие команды:
 
 - `make generate` — перегенерировать `openapi.yaml`, Go-стабы и TypeScript SDK из TypeSpec-контракта
