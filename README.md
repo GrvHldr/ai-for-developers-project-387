@@ -230,7 +230,7 @@ Workflow `.github/workflows/opencode-audit.yml` запускается кажд�
 - результат, включая «находок нет», пишется в один переиспользуемый audit-log issue; неизменённая сводка не повторяется; ветки и PR не создаются
 - новые issue начинаются с маркера `<!-- opencode-agent -->` и создаются через `GITHUB_TOKEN`, поэтому не запускают другие workflow (в том числе `opencode-triage`)
 - checkout с полной историей (`fetch-depth: 0`) — чтобы `git blame`/`git log` давали корректную атрибуцию
-- запускается с запретами `edit`, `webfetch`, `websearch`, `question` и shell только по allow-листу (`gh`, `git log`, `git blame`, `git diff`); MCP-серверы отключены; лимит прогона — 7 минут, лимит job — 15 минут
+- запускается с запретами `edit`, `webfetch`, `websearch`, `question` и shell только по allow-листу (`gh`, `git log`, `git blame`, `git diff`); файлы читаются встроенными инструментами `Read`/`Grep`/`Glob`, а `gh` вызывается одной командой без heredoc, pipe и command substitution; MCP-серверы отключены; лимит прогона — 7 минут, лимит job — 15 минут
 
 Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
 `contents: read`, `issues: write`; бюджет агента из `REVIEW.md` не расходуется
