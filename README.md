@@ -197,8 +197,9 @@ Workflow `.github/workflows/opencode-triage.yml` запускается на `is
 
 - `make generate` — перегенерировать `openapi.yaml`, Go-стабы и TypeScript SDK из TypeSpec-контракта
 - `make lint` — линтеры: golangci-lint (backend) и oxlint (frontend)
-- `make test` — тесты backend
-- `make check` (или `mise run check`) — линтеры и тесты одной командой
+- `make test` — юнит-тесты backend и frontend
+- `make test-e2e` — браузерные e2e-тесты (Playwright) против поднятых тестом backend и frontend; один раз установите браузер: `cd frontend && npx playwright install chromium`
+- `make check` (или `mise run check`) — линтеры, тесты и e2e одной командой
 - `make build` — production-сборка: `backend/bin/server` и `frontend/dist`
 - `make docker-build` — собрать Docker-образ `call-booking-calendar:<версия из version.txt>`
 

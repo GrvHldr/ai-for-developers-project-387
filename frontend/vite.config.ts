@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
   },
   resolve: {
@@ -20,8 +21,9 @@ export default defineConfig({
   },
   server: {
     // Proxy API requests to the backend dev server during development.
+    // API_PROXY_TARGET overrides the default backend origin (used by E2E).
     proxy: {
-      "/api": "http://localhost:8080",
+      "/api": process.env.API_PROXY_TARGET ?? "http://localhost:8080",
     },
   },
 });

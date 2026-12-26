@@ -2,7 +2,7 @@
 # Run `make help` to list available targets.
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend generate generate-api generate-backend generate-frontend lint lint-backend lint-go-mod-tidy lint-frontend lint-typecheck test test-backend test-frontend check check-commits verify-generated secrets govulncheck osv build docker-build
+.PHONY: help install dev dev-backend dev-frontend generate generate-api generate-backend generate-frontend lint lint-backend lint-go-mod-tidy lint-frontend lint-typecheck test test-backend test-frontend test-e2e check check-commits verify-generated secrets govulncheck osv build docker-build
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -61,7 +61,10 @@ test-backend: ## Run backend tests
 test-frontend: ## Run frontend tests
 	cd frontend && npm run test
 
-check: lint test check-commits secrets govulncheck osv typos agnix jactionlint ## Run all checks (lint, tests, secrets, vulnerabilities)
+test-e2e: ## Run browser E2E tests against live backend and frontend servers
+	cd frontend && npm run test:e2e
+
+check: lint test test-e2e check-commits secrets govulncheck osv typos agnix jactionlint ## Run all checks (lint, tests, e2e, secrets, vulnerabilities)
 
 check-commits: ## Check that commits since the quality-gates-start tag follow Conventional Commits
 	npx --no-install commitlint --from quality-gates-start --to HEAD

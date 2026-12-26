@@ -39,5 +39,9 @@ jobs:
       - name: Verify generated code
         run: make verify-generated
 
+      # Browser used by the Playwright E2E tests in `make check`.
+      - name: Install Playwright browsers
+        run: cd frontend && npx playwright install --with-deps chromium
+
       - name: Run checks
         run: make check
