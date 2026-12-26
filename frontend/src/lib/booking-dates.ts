@@ -93,6 +93,13 @@ export function formatSlotInterval(startsAt: string, durationMinutes: number): s
   return `${formatSlotTime(startsAt)}–${formatSlotEnd(startsAt, durationMinutes)}`;
 }
 
+/** Total duration of several appointments, e.g. "1 ч 05 мин". */
+export function formatTotalDuration(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours} ч ${String(minutes).padStart(2, "0")} мин`;
+}
+
 /** Guest browser timezone label shown on the day screen. */
 export function timezoneLabel(now = new Date()): string {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
