@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/GrvHldr/ai-for-developers-project-387/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* add daily summary table to upcoming appointments ([88da4a9](https://github.com/GrvHldr/ai-for-developers-project-387/commit/88da4a9605c71814f921298b5a3a430fd2b0f6d7))
+* add daily summary table to upcoming appointments ([#7](https://github.com/GrvHldr/ai-for-developers-project-387/issues/7)) ([f31ce26](https://github.com/GrvHldr/ai-for-developers-project-387/commit/f31ce26385741e35c56871ec8fd22e3772fa71fb))
+
 ## [1.3.0](https://github.com/GrvHldr/ai-for-developers-project-387/compare/v1.2.1...v1.3.0) (2026-12-26)
 
 
