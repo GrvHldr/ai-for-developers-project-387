@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/GrvHldr/ai-for-developers-project-387/compare/v1.2.1...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* limit OpenCode agent runs per PR ([15dcee5](https://github.com/GrvHldr/ai-for-developers-project-387/commit/15dcee5455681560befba0920d8fac854f39f375))
+
 ## [1.2.1](https://github.com/GrvHldr/ai-for-developers-project-386/compare/v1.2.0...v1.2.1) (2026-12-22)
 
 
