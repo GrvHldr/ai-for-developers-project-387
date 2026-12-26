@@ -193,6 +193,24 @@ Workflow `.github/workflows/opencode-triage.yml` запускается на `is
 Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
 `contents: read`, `issues: write`.
 
+### Автоматическое ревью PR (`opencode-review`)
+
+Workflow `.github/workflows/opencode-review.yml` запускается на `pull_request`
+(`opened`, `synchronize`, `reopened`, `ready_for_review`) и ревьюит только
+нечерновые PR владельца репозитория из этого же репозитория; PR от dependabot,
+форки и релизные PR `release-please` (лейбл `autorelease: pending`) пропускаются.
+Новый push в ветку отменяет предыдущий прогон (concurrency по номеру PR).
+
+Как это работает:
+
+- агент читает `AGENTS.md`, `GLOSSARY.md`, `REVIEW.md`, тело PR по шаблону `.github/pull_request_template.md` (сверяет дифф с «Критериями приёмки», проверяет «Проверки» через `gh pr checks` и `gh run view`, оценивает «Риск» и «Способ отката») и связанные issue, проверяет доказательства согласования скоупа и прошлые ревью, не меняет код
+- публикует один комментарий на русском с заголовком `## Ревью PR (opencode)` через `GITHUB_TOKEN` — события от него не запускают другие workflow; процесс и формат находок описаны в `REVIEW.md`
+- запускается с запретами `edit`, `webfetch`, `websearch`, `question` и shell-команд вне allow-листа на чтение (`gh pr view/diff/checks`, `gh issue view`, `gh run view`, `gh api` на комментарии и ревью, `git diff/log/show/status`); MCP-серверы отключены; модель `opencode/deepseek-v4.1-flash`, лимит прогона — 10 минут, лимит job — 15 минут
+
+Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
+`contents: read`, `issues: read`, `actions: read`, `checks: read`,
+`statuses: read`, `pull-requests: write`.
+
 ### Прочие команды:
 
 - `make generate` — перегенерировать `openapi.yaml`, Go-стабы и TypeScript SDK из TypeSpec-контракта
