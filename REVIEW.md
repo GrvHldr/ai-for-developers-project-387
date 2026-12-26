@@ -69,6 +69,35 @@ can affect, and does not repeat resolved findings unless new evidence
 reopens them. Earlier reviews are the PR comments that carry the marker
 `<!-- opencode-review -->`.
 
+## Agent run limit
+
+Each pull request has a budget of 5 agent runs (repository variable
+`AGENT_BUDGET_DEFAULT`), shared between `opencode-review` and `/oc`
+commands in that PR — a comment in the PR conversation, a reply to the
+review summary and a comment on a review line. Every started run consumes
+one attempt when it passes the budget gate, so a cancelled run, a timeout
+and a Re-run consume too; a run cancelled while still queued consumes
+nothing. `/oc` on an issue without a PR is not limited.
+
+The counter is the repository Actions variable `AGENT_BUDGET_PR_<N>`:
+JSON with `used` and the last processed `sha`, `run` and `attempt`. Only
+the `BUDGET_TOKEN` secret can write it — a fine-grained PAT with the
+Variables permission and nothing else. The tokens the agent sees
+(`GITHUB_TOKEN`, `AGENT_GITHUB_TOKEN`) have no Variables permission, so
+the agent cannot rewrite the counter: never grant Variables or
+Administration write to `AGENT_GITHUB_TOKEN`, and never replace
+`BUDGET_TOKEN` with a classic `repo`-scoped token. The variable is
+deleted when the PR closes (`opencode-budget.yml`).
+
+When the budget is exhausted the workflow does not call the model and
+publishes a comment with the marker `<!-- opencode-review-limit -->`:
+reason `limit_exhausted`, attempts used, the last processed SHA with its
+run logs, the link to the rejecting run's logs, the status «нужен
+человек» and the `ready-for-human` label. Re-runs on the same last SHA
+do not repeat the comment. That comment is not a review. To grant more
+attempts, a human edits `AGENT_BUDGET_PR_<N>` in the repository Actions
+variables: lower `used` or delete the variable.
+
 ## Output
 
 One comment per run. The workflow prepends an AI disclaimer, the marker

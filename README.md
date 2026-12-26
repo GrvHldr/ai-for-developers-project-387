@@ -170,10 +170,14 @@ PR или в комментарии к строке ревью.
 - правит код, коммитит (Conventional Commits), пушит и открывает PR через `AGENT_GITHUB_TOKEN`; чтение issue, комментарии и новые issue идут через `GITHUB_TOKEN`; новые issue начинаются с маркера `<!-- opencode-agent -->` и не запускают `opencode-triage`; отвечает одним комментарием на языке запроса
 - запуск только для OWNER/MEMBER/COLLABORATOR; MCP-серверы отключены, запрещены webfetch/websearch и правки `.github/` и конфигов opencode; скиллы из `~/.agents/skills` — только чтение
 - запросы внутри одного issue/PR выполняются по очереди (concurrency), лимит job — 15 минут
+- в PR действует общий с `opencode-review` лимит попыток агента (5 по умолчанию, `REVIEW.md`): попытка списывается при старте прогона, включая отмену, таймаут и Re-run; после исчерпания `/oc` отвечает `limit_exhausted` без вызова модели и ставит лейбл `ready-for-human`; в issue без PR лимита нет
 
-Нужны секреты `OPENCODE_API_KEY` (провайдер opencode) и `AGENT_GITHUB_TOKEN`
+Нужны секреты `OPENCODE_API_KEY` (провайдер opencode), `AGENT_GITHUB_TOKEN`
 (fine-grained PAT только на этот репозиторий: contents/issues/pull-requests write)
-и branch protection на `main`.
+и `BUDGET_TOKEN` (fine-grained PAT на этот репозиторий: только Variables read/write) —
+им ворота читают и обновляют счётчик попыток, агенту он не передаётся. `AGENT_GITHUB_TOKEN`
+не должен получать Variables или Administration write, а `BUDGET_TOKEN` должен оставаться
+fine-grained: classic-токен с `repo` может переписать счётчик. Ещё нужна branch protection на `main`.
 
 ### Предварительный разбор новых issue (`opencode-triage`)
 
@@ -206,8 +210,9 @@ Workflow `.github/workflows/opencode-review.yml` запускается на `pu
 - агент читает `AGENTS.md`, `GLOSSARY.md`, `REVIEW.md`, тело PR по шаблону `.github/pull_request_template.md` (сверяет дифф с «Критериями приёмки», проверяет «Проверки» через `gh pr checks` и `gh run view`, оценивает «Риск» и «Способ отката») и связанные issue, проверяет доказательства согласования скоупа и прошлые ревью, не меняет код
 - публикует один комментарий на русском — с дисклеймером AI, маркером `<!-- opencode-review -->` и заголовком `## Ревью PR (opencode)` — через `GITHUB_TOKEN`; события от него не запускают другие workflow; процесс и формат находок описаны в `REVIEW.md`
 - запускается с запретами `edit`, `webfetch`, `websearch`, `question` и shell-команд вне allow-листа на чтение (`gh pr view/diff/checks`, `gh issue view`, `gh run view`, `gh api` на комментарии и ревью, `git diff/log/show/status`); MCP-серверы отключены; модель `opencode/deepseek-v4.1-flash`, лимит прогона — 10 минут, лимит job — 15 минут
+- общий с `/oc` лимит попыток агента на PR — 5 (`AGENT_BUDGET_DEFAULT`), счётчик — переменная `AGENT_BUDGET_PR_<N>`; попытка списывается при старте прогона, включая отмену, таймаут и Re-run; после исчерпания публикуется комментарий с маркером `<!-- opencode-review-limit -->` — причина `limit_exhausted`, последний обработанный SHA и ссылка на логи, статус «нужен человек» — и лейбл `ready-for-human`, модель не вызывается; счётчик удаляется при закрытии PR (workflow `opencode-budget`); подробности — в `REVIEW.md`
 
-Нужен секрет `OPENCODE_API_KEY` и стандартный `GITHUB_TOKEN` с правами
+Нужны секреты `OPENCODE_API_KEY`, `BUDGET_TOKEN` и стандартный `GITHUB_TOKEN` с правами
 `contents: read`, `issues: read`, `actions: read`, `checks: read`,
 `statuses: read`, `pull-requests: write`.
 

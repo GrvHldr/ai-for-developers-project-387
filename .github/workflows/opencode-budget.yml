@@ -1,0 +1,41 @@
+name: opencode-budget
+
+# Delete the per-PR agent budget counter when a PR closes, so closed PRs
+# do not use up the repository's 500-variable limit. The counter and the
+# gate that writes it are described in REVIEW.md.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: opencode-budget-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the AGENT_BUDGET_PR_<N> variable
+        env:
+          BUDGET_TOKEN: ${{ secrets.BUDGET_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          name="AGENT_BUDGET_PR_${PR_NUMBER}"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $BUDGET_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPO/actions/variables/$name")
+          case "$status" in
+            204 | 404) echo "Removed $name (HTTP $status)" ;;
+            *)
+              echo "Unexpected HTTP $status deleting $name" >&2
+              exit 1
+              ;;
+          esac

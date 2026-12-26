@@ -1,3 +1,6 @@
+# Every started run consumes one attempt of the shared per-PR agent budget
+# (5 by default; see REVIEW.md). After exhaustion the workflow publishes
+# limit_exhausted and returns without calling the model.
 name: opencode-review
 
 on:
@@ -32,11 +35,45 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Budget gate
+        id: budget
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUDGET_TOKEN: ${{ secrets.BUDGET_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          WORKFLOW: opencode-review
+          EVENT: ${{ github.event_name }}
+        run: bash .github/scripts/budget_gate.sh
+
+      - name: Publish limit_exhausted notice
+        if: steps.budget.outputs.allowed != 'true'
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          WORKFLOW: opencode-review
+          USED: ${{ steps.budget.outputs.used }}
+          CAP: ${{ steps.budget.outputs.cap }}
+          LAST_SHA: ${{ steps.budget.outputs.last_sha }}
+          LAST_RUN: ${{ steps.budget.outputs.last_run }}
+          LAST_ATTEMPT: ${{ steps.budget.outputs.last_attempt }}
+          HEAD_SHA: ${{ steps.budget.outputs.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/budget_exhausted.sh
+
       - name: Install OpenCode CLI
+        if: steps.budget.outputs.allowed == 'true'
         timeout-minutes: 2
         run: npm install --global @opencode/cli@2.6.7 # jactionlint ignore=adhoc-packages
 
       - name: Disable MCP servers and deny network, edits and shell
+        if: steps.budget.outputs.allowed == 'true'
         run: |
           mkdir -p .opencode
           cat > .opencode/opencode.json <<'EOF'
@@ -79,6 +116,7 @@ jobs:
           EOF
 
       - name: Review with OpenCode CLI
+        if: steps.budget.outputs.allowed == 'true'
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -98,6 +136,7 @@ jobs:
           test -s "$RUNNER_TEMP/opencode-review.md"
 
       - name: Publish review summary
+        if: steps.budget.outputs.allowed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
