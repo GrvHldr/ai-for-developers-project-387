@@ -28,7 +28,7 @@ jobs:
 
       # Install Go, Node and the pinned linters from mise.toml.
       # The cache is disabled so a poisoned cache entry cannot reach this job.
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           cache: false
 
