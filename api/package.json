@@ -14,6 +14,6 @@
     "@typespec/openapi3": "^1.19.0"
   },
   "devDependencies": {
-    "knip": "^6.56.2"
+    "knip": "^6.58.0"
   }
 }
